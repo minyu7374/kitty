@@ -36,13 +36,20 @@ function krz {
 }
 
 function kplot {
+    local plot_command=plot sampling='set samples 1000'
+    if [[ ${1-} == -3 ]]; then
+        plot_command=splot
+        sampling='set isosamples 40'
+        shift
+    fi
+
     cat <<EOF | gnuplot
     set terminal pngcairo enhanced font 'Fira Sans,10'
     set autoscale
-    set samples 1000
+    $sampling
     set output '|kitten icat --stdin yes'
     set object 1 rectangle from screen 0,0 to screen 1,1 fillcolor rgb"#fdf6e3" behind
-    plot $@
+    $plot_command $@
     set output '/dev/null'
 EOF
 }
