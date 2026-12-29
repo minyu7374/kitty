@@ -1,0 +1,4 @@
+include zmx.kitty
+
+# 从 Dock 启动 Kitty 时，系统 PATH 可能找不到 zmx。
+env KITTY_ZMX_BIN=/usr/local/bin/zmx

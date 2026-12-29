@@ -2,36 +2,76 @@
 # set -x
 
 code_dir="$(cd "$(dirname "$0")" && pwd)"
+platform="$(uname -s)"
+
+# 每个配置只选一个版本。macOS 优先使用同名的 -macos 文件。
+select_kitty_config() {
+    local file="$1"
+    local macos_file="${file%.*}-macos.${file##*.}"
+    if [[ "$platform" == Darwin && -f "$code_dir/$macos_file" ]]; then
+        file="$macos_file"
+    fi
+    printf '%s\n' "$file"
+}
 
 kitty_dir=~/.config/kitty
 mkdir -p "$kitty_dir"
 
-session_tabs="${KITTY_SESSION_TABS:-main,herdr,tool}"
-IFS=',' read -r -a selected_tabs <<<"$session_tabs"
+IFS=',' read -r -a tabs <<<"${KITTY_SESSION_TABS:-main,work}"
+: >"$kitty_dir/session.conf"
+for tab in "${tabs[@]}"; do
+    layout=$(select_kitty_config "session.d/$tab.conf")
+    if [[ -f "$code_dir/$layout" ]]; then
+        cat "$code_dir/$layout" >>"$kitty_dir/session.conf"
+        printf '\n' >>"$kitty_dir/session.conf"
+    else
+        printf 'Unknown Kitty session tab: %s\n' "$tab" >&2
+    fi
+done
 
-(
-    for tab_name in "${selected_tabs[@]}"; do
-        cat "$code_dir/session.d/$tab_name.conf"
-        printf '\n'
-    done
-) >"$kitty_dir/session.conf"
+# 未设置时启用 zmx，显式设为空时关闭所有模块。
+IFS=',' read -r -a modules <<<"${KITTY_SESSION_MODULES-zmx}"
+: >"$kitty_dir/session-options.conf"
+for module in "${modules[@]}"; do
+    module_dir="session.d/$module"
+    options=$(select_kitty_config "$module_dir/$module.kitty")
+    if [[ ! -f "$code_dir/$options" ]]; then
+        printf 'Unknown Kitty session module: %s\n' "$module" >&2
+        continue
+    fi
+    printf 'include %s\n' "$options" >>"$kitty_dir/session-options.conf"
+
+    # 启用模块但没有有效标签时使用固定布局，避免每次启动都创建匿名会话。
+    if [[ ! -s "$kitty_dir/session.conf" ]]; then
+        cat "$code_dir/$(select_kitty_config session.d/main.conf)" >"$kitty_dir/session.conf"
+    fi
+    # 模块只处理生成的会话文件，原始布局保持独立。
+    filter="$code_dir/$module_dir/$module.awk"
+    if [[ -f "$filter" ]]; then
+        layout=$(awk -f "$filter" "$kitty_dir/session.conf") || exit 1
+        printf '%s\n' "$layout" >"$kitty_dir/session.conf"
+    fi
+done
 
 ln -nsf "$code_dir/session.d" "$kitty_dir/session.d"
 
 cd "$kitty_dir" || exit 1
 ln -sf "$code_dir"/*.py .
-#find "$code_dir" -maxdepth 1 -name "*.conf" ! -name "*-macos.conf" -print0 | xargs -0 ln -sf -t .
-find "$code_dir" -maxdepth 1 -name "*.conf" ! -name "*-macos.conf" -exec ln -sf {} . \;
+for file in "$code_dir"/*.conf; do
+    [[ "$file" == *-macos.conf ]] && continue
+    name=${file##*/}
+    ln -sf "$code_dir/$(select_kitty_config "$name")" "$name"
+done
 
-# ln -sf "$code_dir"/kitty.sh ~/.sh.d/
+mkdir -p ~/.sh.d
 cp -f "$code_dir"/kitty.sh ~/.sh.d/
+for hook in "$code_dir"/session.d/*/zz-*-hook.sh; do
+    [[ -f "$hook" ]] && ln -sf "$hook" ~/.sh.d/
+done
 
 local_conf_dir="$HOME/.config"
-if [[ "$(uname -s)" == Darwin ]]; then
+if [[ "$platform" == Darwin ]]; then
     local_conf_dir="$HOME/Library/Application Support/"
-    for conf_name in kitty-ext open-actions; do
-        ln -sf {"$code_dir/${conf_name}-macos",$conf_name}.conf
-    done
 else
     ln -sf "$code_dir"/kitty-tool.desktop ~/.local/share/applications/
 fi

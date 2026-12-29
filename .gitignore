@@ -1,3 +1,4 @@
 session.conf
-session.d/
+session.d/*
+!session.d/zmx/
 tests/
