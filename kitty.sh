@@ -10,8 +10,13 @@ alias kdiff='kitty +kitten diff'
 alias kgrep='kitty +kitten hyperlinked_grep --smart-case'
 alias kcby='kitty +kitten clipboard'
 alias kcbp='kitty +kitten clipboard -g'
-alias kpdf='"$HOME"/.config/kitty/termpdf.py/termpdf.py'
 alias kgdiff='git difftool -t kitty'
+
+if [[ -x "$HOME/.config/kitty/termpdf.py/termpdf.py" ]]; then
+    alias kpdf='"$HOME"/.config/kitty/termpdf.py/termpdf.py'
+elif command -v termpdf.py >/dev/null 2>&1; then
+    alias kpdf='termpdf.py'
+fi
 
 # 在远端执行。kitty 将接收端的 ./ 解析为本机主目录。
 function ksz {

@@ -73,6 +73,7 @@ local_conf_dir="$HOME/.config"
 if [[ "$platform" == Darwin ]]; then
     local_conf_dir="$HOME/Library/Application Support/"
 else
+    mkdir -p ~/.local/share/applications
     ln -sf "$code_dir"/kitty-tool.desktop ~/.local/share/applications/
 fi
 mkdir -p "$local_conf_dir" && ln -nsf {"$code_dir","$local_conf_dir"}/clock-rs

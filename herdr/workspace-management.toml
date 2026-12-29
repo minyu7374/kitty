@@ -6,11 +6,11 @@
 # bash /path/to/kitty/herdr/install.sh
 
 [ui]
-# splits.conf uses this prefix to pass multiplexer shortcuts through kitty.
+# multiplexer.conf uses this prefix to pass multiplexer shortcuts through kitty.
 window_title = "herdr: {hostname}: {workspace}"
 
 [keys]
-# Keep this in sync with the Ctrl+b sequences sent by splits.conf.
+# Keep this in sync with the Ctrl+b sequences sent by multiplexer.conf.
 prefix = "ctrl+b"
 detach = ["prefix+d", "prefix+q"]
 

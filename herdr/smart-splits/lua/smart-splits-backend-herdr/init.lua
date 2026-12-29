@@ -17,7 +17,10 @@ function M.move(direction)
   end
   if result.focus.reason == "no_neighbor" and vim.env.KITTY_LISTEN_ON then
     local runtime_dir = vim.env.XDG_RUNTIME_DIR or vim.fn.fnamemodify(vim.fn.stdpath("cache"), ":h")
-    local context = vim.fn.readfile(runtime_dir .. "/smart-splits-herdr-kitty")
+    local ok, context = pcall(vim.fn.readfile, runtime_dir .. "/smart-splits-herdr-kitty")
+    if not ok or #context < 2 or context[1] == "" or context[2] == "" then
+      return false
+    end
     vim.env.KITTY_LISTEN_ON, vim.env.KITTY_WINDOW_ID = context[1], context[2]
     return require("smart-splits-backend-kitty").move(direction)
   end

@@ -48,8 +48,9 @@ if focus="$("$herdr" pane focus --direction "$dir" --pane "$pane" \
   fi
   if [ "$focus" = no_neighbor ] && [ -n "${KITTY_LISTEN_ON:-}" ]; then
     runtime_dir="${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}"
-    IFS= read -r kitty_socket < "$runtime_dir/smart-splits-herdr-kitty"
-    if kitten @ --to "$kitty_socket" focus-window --match "neighbor:$kitty_dir" 2>/dev/null; then
+    if IFS= read -r kitty_socket 2>/dev/null < "$runtime_dir/smart-splits-herdr-kitty" &&
+       [ -n "$kitty_socket" ] &&
+       kitten @ --to "$kitty_socket" focus-window --match "neighbor:$kitty_dir" 2>/dev/null; then
       exit 0
     fi
   fi

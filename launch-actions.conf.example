@@ -1,3 +1,5 @@
+# Example only. Kitty uses its built-in launch rules by default.
+
 # Open script files
 protocol file
 ext sh,command,tool

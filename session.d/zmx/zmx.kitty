@@ -18,7 +18,5 @@ map kitty_mod+9 zmx_split --location=vsplit
 map kitty_mod+8 zmx_split --location=split
 map ctrl+b>minus zmx_split --location=hsplit
 map ctrl+b>backslash zmx_split --location=vsplit
-# 同前缀取最后匹配的条件组，保留 splits.conf 中 tmux 和 Herdr 的 Ctrl+B 转发。
-map --when-focus-on "var:IS_TMUX=true or var:IS_HERDR=true or title:^tmux: or title:^herdr:" ctrl+b>backslash
 
 watcher session.d/zmx/zmx.py
