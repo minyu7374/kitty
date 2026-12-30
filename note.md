@@ -2,14 +2,14 @@
 
 ## 启动标签和 zmx 会话
 
-在项目目录运行 `./install.sh`，默认打开 `main`、`work` 两个标签，并启用 [zmx](https://zmx.sh/) 保留和恢复会话。使用前请先安装 zmx。
+在项目目录运行 `./install.sh`，默认打开 `main`、`agent` 两个标签，并启用 [zmx](https://zmx.sh/) 保留和恢复 Shell 和 Codex 会话。使用前请先安装 zmx 和 Codex CLI。
 
-- `KITTY_SESSION_TABS` 指定启动标签及顺序，默认值为 `main,work`。
+- `KITTY_SESSION_TABS` 指定启动标签及顺序，默认值为 `main,agent`。
 - `KITTY_SESSION_MODULES` 指定功能模块，默认值为 `zmx`。显式设为空可关闭所有模块。单独调整标签不会关闭 zmx。
 
 ```bash
-./install.sh                                         # 默认打开 main、work，启用 zmx
-KITTY_SESSION_TABS=main,work,tool ./install.sh        # 加上 tool，仍启用 zmx
+./install.sh                                         # 默认打开 main、agent，启用 zmx
+KITTY_SESSION_TABS=main,work,agent ./install.sh       # 加上 work，仍启用 zmx
 KITTY_SESSION_MODULES= ./install.sh                   # 保留默认标签，关闭 zmx
 KITTY_SESSION_TABS=work KITTY_SESSION_MODULES= ./install.sh  # 只开 work，使用普通 shell
 KITTY_SESSION_TABS=herdr ./install.sh                 # 只开 Herdr 标签
@@ -19,7 +19,9 @@ KITTY_SESSION_TABS=herdr ./install.sh                 # 只开 Herdr 标签
 
 顶层配置、启动标签和功能模块都按同一规则选择文件。macOS 优先使用同名的 `-macos` 版本，缺少时回退到普通版。Linux 只使用普通版。
 
-zmx 模块的文件集中在 `session.d/zmx/`。启用时，安装脚本用 `zmx.awk` 为生成的 `session.conf` 添加会话名。关闭时直接使用原始布局里的 `zsh` 命令。
+zmx 模块的文件集中在 `session.d/zmx/`。启用时，安装脚本用 `zmx.awk` 为生成的 `session.conf` 添加会话名。关闭时直接使用原始布局里的启动命令。
+
+`agent` 在两端共用 `zsh -c "exec codex"`。macOS 上由 zmx 启动 zsh 时，Kitty 不再代为加载登录环境，因此只有这条启动路径由 `zmx.awk` 改用 `zsh -lc`。
 
 两端共用 `zmx.kitty` 配置环境变量、快捷键和会话恢复。Kitty 启动分屏时运行 `zmx.sh`，由脚本选择会话名并执行 `zmx attach`。Kitty 探测登录环境或调用编辑器时，脚本把参数交给用户的 Shell。
 
@@ -30,8 +32,11 @@ Linux 通过 PATH 查找 zmx。macOS 的 `zmx-macos.kitty` 加载公共配置后
 | 启动标签 | zmx 会话名 | 首次启动目录 |
 | --- | --- | --- |
 | `main` | `main-1`、`main-2` | `~` |
+| `agent` | `agent` | `~/Workspace` |
 | `work` | `work-1`、`work-2` | `~/Workspace` |
 | `tool` | `tool` | `~` |
+
+`agent` 首次启动时运行 Codex CLI。关闭标签或退出 Kitty 后，重新打开 Kitty 会接回同一个 Codex 进程，也可以用 `kz agent` 手动接回。退出 Codex 或重启电脑后，原进程结束，下次启动 Kitty 会新建会话。关闭 zmx 时，`agent` 每次直接启动 Codex。
 
 `Ctrl+Shift+T` 新建的标签和新增分屏各自使用 `kitty-<Kitty 进程号>-<窗口编号>`。退出整个 Kitty 窗口时，`zmx.py` 在 Kitty 缓存中记录这些分屏的会话名和布局。下次启动时，只自动接回仍在运行且没有其他客户端连接的会话。分屏都在时恢复原来的位置和比例。
 

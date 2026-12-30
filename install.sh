@@ -17,7 +17,7 @@ select_kitty_config() {
 kitty_dir=~/.config/kitty
 mkdir -p "$kitty_dir"
 
-IFS=',' read -r -a tabs <<<"${KITTY_SESSION_TABS:-main,work}"
+IFS=',' read -r -a tabs <<<"${KITTY_SESSION_TABS:-main}"
 : >"$kitty_dir/session.conf"
 for tab in "${tabs[@]}"; do
     layout=$(select_kitty_config "session.d/$tab.conf")
@@ -48,7 +48,7 @@ for module in "${modules[@]}"; do
     # 模块只处理生成的会话文件，原始布局保持独立。
     filter="$code_dir/$module_dir/$module.awk"
     if [[ -f "$filter" ]]; then
-        layout=$(awk -f "$filter" "$kitty_dir/session.conf") || exit 1
+        layout=$(awk -v platform="$platform" -f "$filter" "$kitty_dir/session.conf") || exit 1
         printf '%s\n' "$layout" >"$kitty_dir/session.conf"
     fi
 done
